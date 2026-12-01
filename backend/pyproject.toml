@@ -1,0 +1,12 @@
+[project]
+name = "statement-sentinel-backend"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["pydantic-settings"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
