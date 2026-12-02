@@ -10,6 +10,8 @@ RUN python -c "import tomllib; print('\n'.join(tomllib.load(open('pyproject.toml
     && pip install --no-cache-dir -r /tmp/requirements.txt
 
 COPY app ./app
+COPY alembic.ini .
+COPY migrations ./migrations
 
 RUN useradd --create-home --uid 1000 app
 USER app

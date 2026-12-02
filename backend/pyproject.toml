@@ -2,7 +2,7 @@
 name = "statement-sentinel-backend"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["pydantic-settings", "fastapi", "uvicorn", "celery[redis]"]
+dependencies = ["pydantic-settings", "fastapi", "uvicorn", "celery[redis]","sqlalchemy", "alembic", "psycopg[binary]"]
 
 [project.optional-dependencies]
 dev = ["pytest"]

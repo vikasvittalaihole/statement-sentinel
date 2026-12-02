@@ -1,6 +1,6 @@
 x-app-env: &app-env
   APP_ENV: ${APP_ENV:?set APP_ENV in .env}
-  DATABASE_URL: postgresql://${POSTGRES_USER:?set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}
   REDIS_URL: redis://redis:6379/0
   S3_ENDPOINT_URL: http://s3:9090
   S3_BUCKET: ${S3_BUCKET:?set S3_BUCKET in .env}
