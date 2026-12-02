@@ -8,11 +8,10 @@ The running log of this project. Read it at the start of every session. Update i
 
 | Item | Value |
 |---|---|
-| Current phase | Phase 0: Foundations (not started) |
-| Last updated | 2026-12-01 |
-| Last session | Planning documents written |
-| Next task | Phase 0: repository layout, Docker Compose, CI, threat model, synthetic data generator |
-| Blockers | None |
+| Current phase | Phase 0 complete, Phase 1 next |
+| Last updated | 2026-12-02 |
+| Last session | Phase 0 closed |
+| Next task | Phase 1: database setup and users table |
 
 ## 2. Project in one paragraph
 
@@ -35,6 +34,7 @@ Statement Sentinel is a web app where a user uploads a bank statement. The syste
 | 11 | Synthetic data by default; real statements only from consenting volunteers | Privacy and consent | Active |
 | 12 | Security-critical code written or fully reviewed by hand | Generated code often skips security details | Active |
 | 13 | Planning docs live in `docs/`; rules, memory and pointer file in the root | AI tools read the root first | Active |
+| 14 | Local S3 uses adobe/s3mock, pinned by digest | Quay (MinIO images) was blocked on my network | Active |
 
 ## 4. Open questions
 
@@ -70,4 +70,11 @@ Newest first. Copy this template for each session.
 - Decisions made: see section 3, decisions 1 to 13.
 - Tests and checks run: none yet.
 - Problems or surprises: none.
-- Next: create the repository, commit the documents, then start Phase 0.
+- Next: create the repository, commit the documents, then start Phase 0
+
+### 2026-12-02: Phase 0 complete
+- What changed: repo layout and env config, Docker Compose stack, CI (lint, tests, pip-audit, gitleaks), synthetic statement generator with 7 labeled anomalies, threat model
+- Decisions: local S3 uses adobe/s3mock because Quay was blocked on my network; Figma starter moved to the start of Phase 3
+- Checks: docker compose up works, /health returns ok, pytest passes, CI green
+- Problems: coding tool created empty files, caught by git diff --cached --stat
+- Next: Phase 1, database setup and users table
