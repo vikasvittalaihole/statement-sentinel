@@ -2,7 +2,7 @@
 name = "statement-sentinel-backend"
 version = "0.1.0"
 requires-python = ">=3.12"
-dependencies = ["pydantic-settings", "fastapi", "uvicorn", "celery[redis]","sqlalchemy", "alembic", "psycopg[binary]"]
+dependencies = ["pydantic-settings", "fastapi", "uvicorn", "celery[redis]","sqlalchemy", "alembic", "psycopg[binary]","redis"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
@@ -12,4 +12,4 @@ pythonpath = ["."]
 testpaths = ["tests"]
 
 [tool.ruff.lint.flake8-bugbear]
-extend-immutable-calls = ["fastapi.Depends", "fastapi.Cookie"]
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Cookie","fastapi.Header"]

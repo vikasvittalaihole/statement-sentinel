@@ -1,9 +1,10 @@
 import hashlib
+import hmac
 import logging
 import secrets
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Response
+from fastapi import APIRouter, Cookie, Depends, Header, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
@@ -11,6 +12,7 @@ from sqlalchemy.orm import Session
 from app.config import get_settings
 from app.db import SessionLocal
 from app.models import LoginToken, User, UserSession
+from app.ratelimit import hit
 
 router = APIRouter(prefix="/auth")
 log = logging.getLogger("auth")
@@ -28,6 +30,19 @@ def digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+def csrf_for(session_token: str) -> str:
+    key = get_settings().secret_key.encode()
+    return hmac.new(key, session_token.encode(), "sha256").hexdigest()
+
+
+def require_csrf(
+    session: str | None = Cookie(default=None),
+    x_csrf_token: str | None = Header(default=None),
+) -> None:
+    if not session or not x_csrf_token or not hmac.compare_digest(x_csrf_token, csrf_for(session)):
+        raise HTTPException(403, "Missing or invalid CSRF token.")
+
+
 def get_db():
     with SessionLocal() as db:
         yield db
@@ -42,8 +57,10 @@ class VerifyRequest(BaseModel):
 
 
 @router.post("/request-link", status_code=202)
-def request_link(body: LinkRequest, db: Session = Depends(get_db)):
+def request_link(body: LinkRequest, request: Request, db: Session = Depends(get_db)):
     email = body.email.strip().lower()
+    hit(f"rl:link:ip:{request.client.host}", 10, 900)
+    hit(f"rl:link:email:{digest(email)}", 3, 900)
     user = db.scalar(select(User).where(User.email == email))
     if user is None:
         user = User(email=email)
@@ -58,7 +75,8 @@ def request_link(body: LinkRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/verify")
-def verify(body: VerifyRequest, response: Response, db: Session = Depends(get_db)):
+def verify(body: VerifyRequest, request: Request, response: Response, db: Session = Depends(get_db)):
+    hit(f"rl:verify:ip:{request.client.host}", 20, 900)
     user_id = db.scalar(
         update(LoginToken)
         .where(
@@ -81,7 +99,7 @@ def verify(body: VerifyRequest, response: Response, db: Session = Depends(get_db
         "session", session_token, max_age=int(MAX_TTL.total_seconds()),
         httponly=True, secure=get_settings().app_env != "local", samesite="lax", path="/",
     )
-    return {"status": "signed_in"}
+    return {"status": "signed_in", "csrf_token": csrf_for(session_token)}
 
 
 def current_user(session: str | None = Cookie(default=None), db: Session = Depends(get_db)) -> User:
@@ -95,11 +113,11 @@ def current_user(session: str | None = Cookie(default=None), db: Session = Depen
 
 
 @router.get("/me")
-def me(user: User = Depends(current_user)):
-    return {"email": user.email}
+def me(user: User = Depends(current_user), session: str | None = Cookie(default=None)):
+    return {"email": user.email, "csrf_token": csrf_for(session)}
 
 
-@router.post("/logout", status_code=204)
+@router.post("/logout", status_code=204, dependencies=[Depends(require_csrf)])
 def logout(response: Response, session: str | None = Cookie(default=None), db: Session = Depends(get_db)):
     if session:
         db.execute(delete(UserSession).where(UserSession.token_hash == digest(session)))
