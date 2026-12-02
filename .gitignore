@@ -6,3 +6,5 @@ node_modules/
 dist/
 data/private/
 uploads/.vscode/
+
+.vscode/
